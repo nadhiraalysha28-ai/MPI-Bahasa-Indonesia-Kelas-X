@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MPI Teks Biografi - Ruang Murid</title>
+<style>
+:root{--ink:#14213d;--mut:#475569;--bg:#f3f6fb;--card:#fff;--pri:#1d4ed8;--prid:#1e3a8a;--acc:#b45309;--accbg:#fff4e0;--ok:#14532d;--okbg:#dcfce7;--okl:#16a34a;--no:#7f1d1d;--nobg:#fee2e2;--nol:#dc2626;--line:#cbd5e1;--soft:#e6eefc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0f172a;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;font-size:18px;line-height:1.45}
+#hdr{height:68px;flex:none;background:var(--prid);color:#fff;display:flex;align-items:center;gap:24px;padding:0 28px}
+#hdr .ttl{flex:1;min-width:0}
+#hdr .ttl small{display:block;font-size:13px;opacity:.8;letter-spacing:.04em;text-transform:uppercase}
+#hdr .ttl b{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.prog{display:flex;align-items:center;gap:12px;width:340px}
+.prog span{font-weight:700;width:48px;text-align:right}
+.bar{flex:1;height:12px;border-radius:8px;background:rgba(255,255,255,.25);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fbbf24;border-radius:8px;transition:width .4s}
+.btn{border:0;border-radius:10px;padding:10px 20px;font-weight:700;font-size:17px;min-height:44px;background:var(--pri);color:#fff}
+.btn:active{filter:brightness(.9)}
+.btn.ghost{background:#fff;color:var(--prid);border:2px solid #fff}
+.btn.line{background:#fff;color:var(--prid);border:2px solid var(--pri)}
+.btn.acc{background:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+#main{flex:1;min-height:0;overflow:auto;padding:14px 28px 12px}
+#ftr{height:62px;flex:none;background:#fff;border-top:2px solid var(--line);display:flex;align-items:center;gap:20px;padding:0 28px}
+#ftr .guide{flex:1;text-align:center;color:var(--mut);font-size:16px}
+#ftr .btn{min-width:130px}
+#stage.cover #hdr,#stage.cover #ftr{display:none}
+#stage.cover #main{padding:0}
+#toast{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);background:#1f2937;color:#fff;padding:12px 22px;border-radius:12px;font-size:16px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:10;max-width:900px;text-align:center}
+#toast.on{opacity:1}
+h2{margin:0 0 6px;font-size:26px}
+h3{margin:0 0 8px;font-size:21px;color:var(--prid)}
+h4{margin:0 0 4px;font-size:18px;color:var(--prid)}
+p{margin:0 0 8px}
+.mut{color:var(--mut)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 18px}
+.card.tint{background:var(--soft);border-color:#b6c9f2}
+.tag{display:inline-block;background:var(--prid);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;margin-bottom:8px}
+.tag.acc{background:var(--acc)}
+.chipbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:#fff;border-radius:20px;padding:6px 16px;font-size:15px;font-weight:600;min-height:38px}
+.chip.cur{background:var(--pri);border-color:var(--pri);color:#fff}
+.chip.done:not(.cur){border-color:var(--okl);color:var(--ok);background:var(--okbg)}
+.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0}
+.node{border:2px solid var(--pri);background:#fff;border-radius:12px;padding:10px;text-align:left;min-height:64px}
+.node b{display:block;font-size:17px;color:var(--prid)}
+.node small{color:var(--mut);font-size:13px}
+.node.seen{background:var(--okbg);border-color:var(--okl)}
+.node.sel{box-shadow:0 0 0 4px #93b4f8}
+.panel{background:#fffbeb;border:2px dashed #f59e0b;border-radius:12px;padding:10px 14px;min-height:80px}
+.count{font-size:14px;color:var(--mut);margin-top:6px}
+.center{margin:0 auto 6px;width:200px;text-align:center;background:var(--prid);color:#fff;border-radius:30px;padding:6px;font-weight:800;letter-spacing:.06em}
+.row{border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:8px;background:#fff}
+.row.rok{border-color:var(--okl)}.row.rno{border-color:var(--nol)}
+.row .q{font-size:17px;margin-bottom:6px}
+.btns{display:flex;gap:8px}
+.opt2{flex:1;border:2px solid var(--pri);background:#fff;color:var(--prid);border-radius:10px;padding:6px 8px;font-weight:700;font-size:15px;min-height:42px}
+.opt2.ok{background:var(--okl);border-color:var(--okl);color:#fff}
+.opt2.no{background:var(--nol);border-color:var(--nol);color:#fff}
+.why{font-size:15px;margin-top:6px;padding:6px 10px;border-radius:8px}
+.why.ok{background:var(--okbg);color:var(--ok)}
+.why.no{background:var(--nobg);color:var(--no)}
+.fb{border-radius:12px;padding:10px 14px;margin-top:8px;font-size:16px}
+.fb.ok{background:var(--okbg);color:var(--ok);border:2px solid var(--okl)}
+.fb.no{background:var(--nobg);color:var(--no);border:2px solid var(--nol)}
+.fb.info{background:var(--accbg);color:#78350f;border:2px solid #f59e0b}
+.par{display:flex;gap:10px;align-items:stretch;border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;background:#fff;font-size:15px;line-height:1.35}
+.par.rok{border-color:var(--okl)}.par.rno{border-color:var(--nol)}
+.par .num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--prid);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.par .ptxt{flex:1}
+.mv{display:flex;flex-direction:column;gap:4px}
+.mv button{width:44px;flex:1;min-height:34px;border:2px solid var(--pri);background:#fff;border-radius:8px;color:var(--prid);font-weight:800}
+select{width:100%;padding:8px;border:2px solid var(--pri);border-radius:10px;background:#fff;font-size:15px;min-height:42px}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;background:#fff;font-size:16px}
+.mrow.rok{border-color:var(--okl)}.mrow.rno{border-color:var(--nol)}
+.mrow .why{grid-column:1/3;margin-top:0}
+u{text-decoration-thickness:3px;text-decoration-color:var(--acc);font-weight:700}
+table.cmp{width:100%;border-collapse:collapse;font-size:16px;margin-top:8px}
+table.cmp td,table.cmp th{border:2px solid var(--line);padding:6px 10px;text-align:left}
+table.cmp th{background:var(--soft);width:34%}
+.sent{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:16px;line-height:1.35}
+.sent.sel{border-color:var(--pri);background:var(--soft)}
+.sent.rok{border-color:var(--okl);background:var(--okbg)}
+.sent.rno{border-color:var(--nol);background:var(--nobg)}
+.sent .why{background:none;padding:2px 0 0;margin:0}
+.opts{display:flex;flex-direction:column;gap:10px}
+.mc{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;text-align:left;font-size:17px;line-height:1.35}
+.mc:active{background:var(--soft)}
+.mc.ok{border-color:var(--okl);background:var(--okbg)}
+.mc.no{border-color:var(--nol);background:var(--nobg)}
+.mc .why{background:none;padding:4px 0 0;margin:0;font-weight:500}
+.scn{background:#fff;border-left:8px solid var(--acc);border-radius:10px;padding:14px 18px;font-size:19px;line-height:1.5}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:6px}
+.mcard{border:3px solid var(--line);background:#fff;border-radius:18px;padding:20px 24px;text-align:left;display:flex;gap:18px;align-items:center;min-height:200px}
+.mcard:active{background:var(--soft)}
+.mcard .ic{flex:none;width:76px;height:76px;border-radius:20px;background:var(--prid);color:#fff;font-size:36px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.mcard h3{font-size:24px;margin:0}
+.mcard .st{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:14px;font-size:14px;font-weight:700;background:#e2e8f0;color:#334155}
+.mcard.s2 .st{background:#fef3c7;color:#92400e}.mcard.s2{border-color:#f59e0b}
+.mcard.s3 .st{background:var(--okbg);color:var(--ok)}.mcard.s3{border-color:var(--okl)}
+.mini{height:10px;border-radius:6px;background:#e2e8f0;margin-top:10px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--pri)}
+.flow{display:flex;flex-direction:column;gap:6px}
+.flow button{border:2px solid var(--pri);background:#fff;border-radius:10px;padding:6px 14px;text-align:left;font-weight:600;font-size:16px;min-height:42px;display:flex;gap:10px;align-items:center}
+.flow button.done{background:var(--okbg);border-color:var(--okl)}
+.flow .arr{text-align:center;color:var(--pri);line-height:.8;font-size:14px}
+.cap{display:block;width:100%;text-align:left;border:2px solid var(--pri);background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:10px;font-size:18px}
+.cap.sel{background:var(--soft);box-shadow:0 0 0 3px #93b4f8}
+.cap b{color:var(--prid)}
+textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px;font-size:16px;resize:none;height:92px}
+.cover{height:100%;background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 55%,#0e7490 100%);color:#fff;position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 90px}
+.cover .c1{position:absolute;right:-120px;top:-120px;width:460px;height:460px;border-radius:50%;background:rgba(255,255,255,.08)}
+.cover .c2{position:absolute;right:120px;bottom:-160px;width:380px;height:380px;border-radius:50%;background:rgba(251,191,36,.18)}
+.cover .lbl{font-size:20px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;position:relative}
+.cover h1{font-size:76px;line-height:1.05;margin:10px 0 12px;position:relative}
+.cover .sub{font-size:28px;max-width:760px;position:relative;opacity:.95;margin-bottom:30px}
+.cover .meta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:34px;position:relative}
+.cover .meta span{background:rgba(255,255,255,.16);border-radius:12px;padding:8px 18px;font-size:19px}
+.cover .btn{font-size:24px;padding:16px 36px;background:#fbbf24;color:#1f2937;position:relative;align-self:flex-start;border-radius:14px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="hdr">
+    <div class="ttl"><small>Teks Biografi · Kelas X</small><b id="hTitle"></b></div>
+    <div class="prog" title="Progres belajar"><span id="pct">0%</span><div class="bar"><i id="fill"></i></div></div>
+    <button class="btn ghost" data-act="go" data-to="menu">Menu Utama</button>
+  </div>
+  <div id="main"></div>
+  <div id="ftr">
+    <button class="btn line" id="bPrev">« Kembali</button>
+    <div class="guide" id="guide"></div>
+    <button class="btn" id="bNext">Lanjut »</button>
+  </div>
+  <div id="toast"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var cnt=function(o){return Object.keys(o).length};
+var ORDER=['cover','menu','tujuan','m1','m2','m3','m4','m5','l1','l2','l3','l4','refleksi'];
+var MAT=[{id:'m1',n:'Pengertian'},{id:'m2',n:'Struktur'},{id:'m3',n:'Kaidah Kebahasaan'},{id:'m4',n:'Ciri-ciri'},{id:'m5',n:'Keteladanan'}];
+var LAT=['l1','l2','l3','l4'];
+var KEYS=['tujuan','m1','m2','m3','m4','m5','l1','l2','l3','l4','refleksi'];
+var S={cur:'cover',warned:false,seenT:false,tSel:null,
+ m1:{ex:{},sel:null,tf:{}},
+ m2:{ex:{},sel:null,order:[2,0,3,1],checked:false},
+ m3:{ex:{},sel:null,pick:{},checked:false},
+ m4:{ex:{},sel:null,tf:{}},
+ m5:{sel:{},checked:false},
+ mc:{},wrong:{},ref:{},note:'',saved:false};
+
+/* ============ DATA ============ */
+var EX={
+ m1:[{id:'tokoh',l:'Tokoh',t:'Yang diceritakan adalah tokoh nyata yang berjasa atau inspiratif. Tokoh tidak harus presiden atau pejabat; guru, dokter, ilmuwan, atlet, atau pejuang literasi juga dapat menjadi tokoh biografi.'},
+     {id:'penulis',l:'Penulis',t:'Biografi ditulis oleh orang lain, bukan oleh tokohnya. Jika ditulis sendiri oleh tokohnya, teks itu disebut autobiografi.'},
+     {id:'isi',l:'Isi',t:'Memuat fakta perjalanan hidup: kelahiran, pendidikan, perjuangan, karya, dan peristiwa penting yang disusun runtut menurut waktu.'},
+     {id:'tujuan',l:'Tujuan',t:'Memberi informasi sekaligus menginspirasi pembaca agar dapat mengambil nilai keteladanan dari kehidupan tokoh.'}],
+ m2:[{id:'ori',l:'① Orientasi',t:'Pengenalan tokoh: nama, tempat dan tanggal lahir, keluarga, serta latar awal. Contoh: "lahir di Yogyakarta pada 2 Mei 1889".'},
+     {id:'per',l:'② Peristiwa dan Masalah',t:'Rangkaian peristiwa penting, tantangan, dan perjuangan tokoh, biasanya urut menurut waktu. Contoh: "Pada 1913 ia diasingkan ke Belanda".'},
+     {id:'reo',l:'③ Reorientasi',t:'Penutup berisi penilaian, jasa, atau pesan keteladanan bagi pembaca. Contoh: "Ia dijuluki Bapak Pendidikan Nasional".'}],
+ m3:[{id:'pro',l:'Pronomina orang ketiga',t:'Kata ganti untuk tokoh: <i>ia, dia, beliau, -nya</i>. Contoh: "<u>Ia</u> gemar membaca sejak kecil."'},
+     {id:'verb',l:'Kata kerja material',t:'Kata kerja yang menunjukkan tindakan nyata: <i>mendirikan, menulis, memimpin, diasingkan</i>. Contoh: "Ia <u>mendirikan</u> sekolah rakyat."'},
+     {id:'konj',l:'Konjungsi temporal',t:'Penghubung urutan waktu: <i>kemudian, setelah itu, sejak, akhirnya</i>. Contoh: "<u>Setelah itu</u>, ia pulang ke tanah air."'},
+     {id:'ket',l:'Keterangan waktu & tempat',t:'Menandai kapan dan di mana peristiwa terjadi, umumnya berbentuk lampau. Contoh: "Ia lahir <u>di Yogyakarta pada 1889</u>."'}],
+ m4:[{id:'bio',l:'Biografi',t:'<b>Penulis:</b> orang lain. <b>Sudut pandang:</b> orang ketiga (ia, dia, beliau). <b>Isi:</b> fakta kehidupan tokoh nyata.'},
+     {id:'auto',l:'Autobiografi',t:'<b>Penulis:</b> tokoh sendiri. <b>Sudut pandang:</b> orang pertama (aku, saya). <b>Isi:</b> fakta kehidupan penulis sendiri.'},
+     {id:'fiksi',l:'Cerita fiksi',t:'<b>Penulis:</b> pengarang. <b>Tokoh &amp; peristiwa:</b> rekaan. <b>Isi:</b> hasil imajinasi, bukan fakta.'}]
+};
+var TF={
+ m1:[{q:'Biografi ditulis sendiri oleh tokoh yang diceritakan.',a:false,why:'Teks yang ditulis sendiri oleh tokohnya disebut autobiografi. Biografi ditulis oleh orang lain.'},
+     {q:'Biografi memuat fakta tentang perjalanan hidup tokoh.',a:true,why:'Biografi berdasarkan data dan fakta yang dapat diperiksa kebenarannya, bukan karangan.'},
+     {q:'Tokoh biografi hanya boleh seorang presiden atau pejabat negara.',a:false,why:'Siapa pun yang berjasa atau inspiratif, misalnya guru, dokter, ilmuwan, atau seniman, dapat menjadi tokoh biografi.'}],
+ m4:[{q:'Ditulis oleh orang lain tentang kehidupan seorang tokoh.',a:true,why:'Ciri biografi. Penulis biografi bukan tokoh yang diceritakan.'},
+     {q:'Berisi data dan fakta nyata tentang kehidupan tokoh.',a:true,why:'Ciri biografi. Isinya faktual dan dapat diverifikasi.'},
+     {q:'Memakai sudut pandang orang pertama ("aku") dari awal sampai akhir.',a:false,why:'Bukan ciri biografi. Sudut pandang "aku" adalah ciri autobiografi; biografi memakai orang ketiga (ia, dia, beliau).'},
+     {q:'Peristiwa disusun runtut menurut waktu (kronologis).',a:true,why:'Ciri biografi. Urutan waktu memudahkan pembaca mengikuti perjalanan hidup tokoh.'},
+     {q:'Tokoh dan peristiwanya merupakan rekaan pengarang.',a:false,why:'Bukan ciri biografi. Tokoh dan peristiwa rekaan adalah ciri cerita fiksi.'},
+     {q:'Menonjolkan nilai yang dapat diteladani pembaca.',a:true,why:'Ciri biografi. Biografi bertujuan menginspirasi lewat keteladanan tokoh.'}]
+};
+var PAR=[
+ {t:'Raden Mas Soewardi Soerjaningrat, yang kelak dikenal sebagai Ki Hajar Dewantara, lahir di Yogyakarta pada 2 Mei 1889 dari lingkungan keluarga Pakualaman.',role:'Orientasi',why:'memperkenalkan tokoh (nama, tempat dan tanggal lahir, latar keluarga), sehingga harus di awal.'},
+ {t:'Pada 1913 ia menulis kritik tajam terhadap pemerintah kolonial. Akibat tulisan itu, ia diasingkan ke Belanda.',role:'Peristiwa dan masalah (1)',why:'menceritakan peristiwa dan masalah yang lebih awal menurut waktu (1913).'},
+ {t:'Sepulang dari pengasingan, ia mendirikan Taman Siswa pada 1922 agar rakyat pribumi memperoleh pendidikan.',role:'Peristiwa dan masalah (2)',why:'melanjutkan peristiwa setelah pengasingan; kata "sepulang" menandai urutan waktu.'},
+ {t:'Atas jasanya, ia dijuluki Bapak Pendidikan Nasional dan hari lahirnya diperingati sebagai Hari Pendidikan Nasional.',role:'Reorientasi',why:'berisi penilaian dan penghargaan atas jasa tokoh, sehingga menjadi penutup.'}];
+var KAI={pro:'Pronomina orang ketiga',verb:'Kata kerja material',konj:'Konjungsi temporal',ket:'Keterangan waktu & tempat'};
+var MATCH=[
+ {s:'<u>Setelah itu</u>, ia melanjutkan sekolah ke Jakarta.',a:'konj',why:'"Setelah itu" menghubungkan dua peristiwa menurut urutan waktu, jadi termasuk konjungsi temporal.'},
+ {s:'<u>Ia</u> sangat gemar membaca sejak kecil.',a:'pro',why:'"Ia" adalah kata ganti orang ketiga untuk menyebut tokoh.'},
+ {s:'Ia <u>mendirikan</u> sekolah untuk rakyat kecil.',a:'verb',why:'"Mendirikan" menyatakan tindakan nyata yang dilakukan tokoh, yaitu kata kerja material.'},
+ {s:'Ia lahir <u>di Yogyakarta pada 2 Mei 1889</u>.',a:'ket',why:'Bagian bergaris bawah menjelaskan tempat dan waktu peristiwa.'}];
+var SENT=[
+ {t:'Soewardi lahir di Yogyakarta pada 2 Mei 1889.',k:false,why:'Ini fakta identitas. Informasinya benar, tetapi belum memuat nilai yang bisa ditiru.'},
+ {t:'Meski berasal dari keluarga bangsawan, ia memilih berjuang bersama rakyat kecil.',k:true,why:'Keteladanan: rendah hati dan peduli pada sesama, tidak mementingkan kedudukan.'},
+ {t:'Ia berani menulis kritik terhadap pemerintah kolonial walau tahu risikonya adalah pengasingan.',k:true,why:'Keteladanan: berani menyuarakan kebenaran dan siap menanggung akibatnya.'},
+ {t:'Pada 1913 ia diasingkan ke Belanda bersama dua rekannya.',k:false,why:'Ini peristiwa (fakta). Nilai keteladanannya baru tampak pada sikapnya menghadapi pengasingan.'},
+ {t:'Di pengasingan ia memanfaatkan waktu untuk mendalami pendidikan, lalu mendirikan Taman Siswa sepulangnya.',k:true,why:'Keteladanan: pantang menyerah dan mengubah kesulitan menjadi peluang berbuat baik.'},
+ {t:'Taman Siswa berdiri di Yogyakarta pada 1922.',k:false,why:'Ini fakta waktu dan tempat. Sebatas data, belum menunjukkan nilai yang dapat ditiru.'}];
+var MC={
+ m5q:{reco:'m5',q:'Kamu sudah menemukan keberanian Ki Hajar Dewantara menyampaikan kritik. Bagaimana cara paling tepat mengaitkannya dengan kehidupanmu sehari-hari?',
+  o:[{t:'Menyampaikan pendapat yang benar dengan santun dan berdasar fakta, meski berbeda dengan teman.',ok:true,why:'Tepat. Keberanian tokoh dimaknai sebagai keberanian bersikap jujur dan bertanggung jawab dalam situasi kita sendiri.'},
+     {t:'Menentang semua aturan sekolah agar terlihat berani.',ok:false,why:'Keberanian Ki Hajar didasari alasan dan perjuangan untuk rakyat, bukan menentang tanpa dasar.'},
+     {t:'Menghafal tanggal lahir dan tanggal pengasingan beliau.',ok:false,why:'Itu hanya fakta. Keteladanan perlu diterapkan pada sikap kita, bukan sekadar dihafal.'},
+     {t:'Menunggu orang lain bersuara terlebih dahulu.',ok:false,why:'Sikap menunggu bertolak belakang dengan keberanian yang diteladani.'}]},
+ l1:{reco:'m4',q:'Dina diminta memilih satu biografi dari tiga teks. <b>Teks 1:</b> catatan harian Dina yang memakai kata "aku". <b>Teks 2:</b> kisah hidup dr. Soetomo yang ditulis seorang wartawan berdasarkan arsip dan wawancara, memakai kata "ia". <b>Teks 3:</b> cerita tentang pangeran rekaan yang menolong rakyatnya. Teks mana yang termasuk biografi, dan mengapa?',
+  o:[{t:'Teks 2, karena ditulis orang lain, berdasar fakta, dan memakai sudut pandang orang ketiga.',ok:true,why:'Tepat. Ketiga ciri itu ada pada Teks 2: penulis orang lain, isi faktual, dan sudut pandang orang ketiga.'},
+     {t:'Teks 1, karena menceritakan kehidupan seseorang.',ok:false,why:'Teks 1 ditulis sendiri dengan kata "aku", jadi bersifat catatan pribadi/autobiografis, bukan biografi.'},
+     {t:'Teks 3, karena tokohnya menginspirasi pembaca.',ok:false,why:'Tokoh pada Teks 3 adalah rekaan, sehingga termasuk cerita fiksi. Biografi harus berdasar fakta.'},
+     {t:'Ketiganya, karena sama-sama menceritakan seseorang.',ok:false,why:'Menceritakan seseorang saja belum cukup. Biografi harus ditulis orang lain, faktual, dan tentang tokoh nyata.'}]},
+ l2:{reco:'m5',q:'Biografi seorang guru, Pak Arif, menyebutkan: ia tinggal di desa terpencil, saat kecil berjalan 8 km setiap hari ke sekolah, dan setelah menjadi guru ia membuka kelas membaca gratis di rumahnya setiap sore. Butir keteladanan yang paling tepat dari kisah itu adalah ...',
+  o:[{t:'Gigih belajar dan peduli berbagi ilmu kepada sesama.',ok:true,why:'Tepat. Nilai yang dapat ditiru terlihat dari sikapnya: gigih saat belajar dan peduli saat sudah mampu.'},
+     {t:'Tinggal di desa terpencil.',ok:false,why:'Itu latar (fakta), bukan sikap atau nilai yang dapat diteladani.'},
+     {t:'Berjalan sejauh 8 kilometer.',ok:false,why:'Jarak hanyalah fakta. Yang diteladani adalah semangat belajar di balik perjuangan itu.'},
+     {t:'Memiliki rumah yang luas untuk kelas.',ok:false,why:'Tidak disebutkan dalam kisah, jadi tidak didukung teks.'}]},
+ l3:{reco:'m5',q:'Rani membaca biografi seorang atlet yang gagal berkali-kali tetapi terus berlatih hingga menjadi juara. Saat ini Rani sedang kesulitan memahami matematika. Langkah yang paling tepat untuk mengaitkan keteladanan atlet itu dengan dirinya adalah ...',
+  o:[{t:'Berlatih soal sedikit demi sedikit setiap hari, bertanya saat bingung, dan tidak menyerah ketika salah.',ok:true,why:'Tepat. Kegigihan tokoh diwujudkan dalam tindakan nyata yang sesuai dengan masalah Rani.'},
+     {t:'Menyalin jawaban teman supaya cepat selesai.',ok:false,why:'Menyalin bertentangan dengan kejujuran dan usaha yang menjadi inti keteladanan atlet.'},
+     {t:'Menunggu bakat matematika muncul dengan sendirinya.',ok:false,why:'Atlet itu berhasil karena berlatih, bukan menunggu. Sikap menunggu bukan keteladanan.'},
+     {t:'Menghafal nama atlet dan medali yang diraihnya.',ok:false,why:'Menghafal fakta tidak mengubah sikap belajar Rani.'}]},
+ l4:{reco:'m3',q:'Perhatikan kutipan biografi berikut: <i>"Kemudian ia merantau ke Jakarta untuk melanjutkan sekolah. Di sana ia bekerja sambil belajar."</i> Kaidah kebahasaan biografi yang tampak jelas pada kutipan itu adalah ...',
+  o:[{t:'Konjungsi temporal (kemudian), pronomina orang ketiga (ia), dan keterangan tempat (di Jakarta, di sana).',ok:true,why:'Tepat. Ketiganya tampak langsung pada kutipan dan khas untuk teks biografi.'},
+     {t:'Kata ganti orang pertama (aku) dan kalimat seru.',ok:false,why:'Kutipan memakai "ia", bukan "aku". Sudut pandang orang pertama ciri autobiografi.'},
+     {t:'Dialog langsung antartokoh dengan tanda petik.',ok:false,why:'Tidak ada dialog dalam kutipan; kalimatnya berupa narasi peristiwa.'},
+     {t:'Majas hiperbola untuk menghibur pembaca.',ok:false,why:'Kutipan bersifat faktual dan lugas, tanpa kiasan berlebihan.'}]}
+};
+
+/* ============ STATE HELPERS ============ */
+function allOk(tf,n){var c=0;for(var k in tf){if(tf[k].ok)c++}return c===n}
+function orderOk(){return S.m2.order.every(function(v,i){return v===i})}
+function m3ok(){return MATCH.every(function(m,i){return S.m3.pick[i]===m.a})}
+function m5ok(){return SENT.every(function(s,i){return !!S.m5.sel[i]===s.k})}
+function isDone(k){
+ if(k==='tujuan')return S.seenT;
+ if(k==='m1')return cnt(S.m1.ex)===4&&allOk(S.m1.tf,3);
+ if(k==='m2')return cnt(S.m2.ex)===3&&S.m2.checked&&orderOk();
+ if(k==='m3')return cnt(S.m3.ex)===4&&S.m3.checked&&m3ok();
+ if(k==='m4')return cnt(S.m4.ex)===3&&allOk(S.m4.tf,6);
+ if(k==='m5')return S.m5.checked&&m5ok()&&!!(S.mc.m5q&&S.mc.m5q.ok);
+ if(k.charAt(0)==='l')return !!(S.mc[k]&&S.mc[k].ok);
+ if(k==='refleksi')return S.saved;
+ return true;
+}
+function pct(){var d=0;KEYS.forEach(function(k){if(isDone(k))d++});return Math.round(d/KEYS.length*100)}
+function started(k){
+ if(k==='m1')return cnt(S.m1.ex)+cnt(S.m1.tf)>0;
+ if(k==='m2')return cnt(S.m2.ex)>0||S.m2.checked;
+ if(k==='m3')return cnt(S.m3.ex)>0||S.m3.checked;
+ if(k==='m4')return cnt(S.m4.ex)+cnt(S.m4.tf)>0;
+ if(k==='m5')return S.m5.checked||cnt(S.m5.sel)>0||!!S.mc.m5q;
+ return false;
+}
+function groupStatus(keys){
+ var d=keys.filter(isDone).length;
+ if(d===keys.length)return 3;
+ if(d>0||keys.some(started))return 2;
+ return 1;
+}
+var STT={1:'Belum dimulai',2:'Sedang berjalan',3:'Selesai'};
+
+/* ============ COMPONENTS ============ */
+function chipbar(list,cur){return '<div class="chipbar">'+list.map(function(m){var d=isDone(m.id);return '<button class="chip '+(m.id===cur?'cur ':'')+(d?'done':'')+'" data-act="go" data-to="'+m.id+'">'+(d?'✓ ':'')+m.n+'</button>'}).join('')+'</div>'}
+function matBar(cur){return chipbar(MAT.map(function(m,i){return {id:m.id,n:(i+1)+'. '+m.n}}),cur)}
+function explore(mid){
+ var s=S[mid],items=EX[mid];
+ var sel=null;items.forEach(function(x){if(x.id===s.sel)sel=x});
+ return '<div class="nodes">'+items.map(function(it){return '<button class="node '+(s.ex[it.id]?'seen ':'')+(s.sel===it.id?'sel':'')+'" data-act="ex" data-m="'+mid+'" data-id="'+it.id+'"><b>'+it.l+'</b><small>'+(s.ex[it.id]?'✓ sudah dibuka':'ketuk untuk membuka')+'</small></button>'}).join('')+'</div>'+
+ '<div class="panel">'+(sel?'<h4>'+sel.l+'</h4><p style="margin:0">'+sel.t+'</p>':'<p class="mut" style="margin:0">Ketuk setiap bagian di atas untuk membaca penjelasannya.</p>')+'</div>'+
+ '<div class="count">Dibuka: '+cnt(s.ex)+' dari '+items.length+' bagian</div>';
+}
+function tfBlock(mid,labels){
+ var s=S[mid];
+ return TF[mid].map(function(it,i){
+  var r=s.tf[i];
+  return '<div class="row '+(r?(r.ok?'rok':'rno'):'')+'"><div class="q">'+(i+1)+'. '+it.q+'</div><div class="btns">'+[true,false].map(function(v,j){
+   return '<button class="opt2 '+(r&&r.pick===v?(r.ok?'ok':'no'):'')+'" data-act="tf" data-m="'+mid+'" data-i="'+i+'" data-v="'+(v?1:0)+'">'+labels[j]+'</button>'}).join('')+'</div>'+
+   (r?'<div class="why '+(r.ok?'ok':'no')+'">'+(r.ok?'✓ Tepat. ':'✗ Belum tepat. ')+it.why+(r.ok?'':' Tinjau lagi penjelasan di sebelah kiri, lalu pilih kembali.')+'</div>':'')+'</div>';
+ }).join('');
+}
+function mcBlock(k){
+ var q=MC[k],st=S.mc[k]||{tried:[],ok:false};
+ return '<div class="opts">'+q.o.map(function(o,i){
+  var tried=st.tried&&st.tried.indexOf(i)>=0,good=st.ok&&st.pick===i;
+  var cls=good?'ok':(tried?'no':'');
+  return '<button class="mc '+cls+'" data-act="pick" data-k="'+k+'" data-i="'+i+'"'+(st.ok?' disabled':'')+'>'+String.fromCharCode(65+i)+'. '+o.t+((good||tried)?'<div class="why '+(good?'ok':'no')+'">'+(good?'✓ ':'✗ Belum tepat. ')+o.why+'</div>':'')+'</button>';
+ }).join('')+'</div>'+
+ (st.tried&&st.tried.length&&!st.ok?'<div class="fb info">Pilih jawaban lain setelah membaca alasan di atas. Jika masih ragu, <button class="btn line" style="min-height:36px;padding:4px 14px;font-size:15px" data-act="go" data-to="'+q.reco+'">Tinjau Submateri: '+subName(q.reco)+'</button></div>':'')+
+ (st.ok?'<div class="fb ok">Jawabanmu sudah tepat. Lanjutkan ke bagian berikutnya.</div>':'');
+}
+function subName(id){var n='';MAT.forEach(function(m,i){if(m.id===id)n=(i+1)+'. '+m.n});return n}
+
+/* ============ SLIDES ============ */
+var SL={};
+SL.cover={title:'Sampul',guide:'',html:function(){
+ return '<div class="cover"><div class="c1"></div><div class="c2"></div>'+
+ '<div class="lbl">Materi Pembelajaran Interaktif · Ruang Murid</div>'+
+ '<h1>Teks Biografi</h1>'+
+ '<div class="sub">Mengenali sosok inspiratif, menemukan keteladanan, dan mengaitkannya dengan kehidupan diri</div>'+
+ '<div class="meta"><span>Mata Pelajaran: Bahasa Indonesia</span><span>Fase E / Kelas X</span><span>Pengembang: Nadhira Alysha Putri / Tim Pengembang</span></div>'+
+ '<button class="btn" data-act="go" data-to="menu">Mulai Pembelajaran »</button></div>';
+}};
+SL.menu={title:'Menu Pembelajaran',guide:'Pilih salah satu kartu. Disarankan berurutan dari kiri atas.',html:function(){
+ var mat=MAT.map(function(m){return m.id});
+ var cards=[
+  {to:'tujuan',ic:'1',t:'Tujuan Pembelajaran',d:'Capaian belajar dan peta alur eksplorasi.',s:groupStatus(['tujuan']),p:isDone('tujuan')?100:0,x:''},
+  {to:'m1',ic:'2',t:'Materi Lengkap',d:'5 submateri bertahap dengan aktivitas interaktif.',s:groupStatus(mat),p:mat.filter(isDone).length*20,x:mat.filter(isDone).length+' dari 5 submateri selesai'},
+  {to:'l1',ic:'3',t:'Latihan Soal',d:'4 studi kasus untuk menerapkan konsep.',s:groupStatus(LAT),p:LAT.filter(isDone).length*25,x:LAT.filter(isDone).length+' dari 4 soal terjawab tepat'},
+  {to:'refleksi',ic:'4',t:'Refleksi Pembelajaran',d:'Nilai pemahamanmu dan dapatkan rekomendasi.',s:groupStatus(['refleksi']),p:isDone('refleksi')?100:0,x:''}];
+ return '<h2>Mau belajar apa hari ini?</h2><p class="mut">Setiap kartu menampilkan status belajarmu.</p><div class="menu">'+cards.map(function(c){
+  return '<button class="mcard s'+c.s+'" data-act="go" data-to="'+c.to+'"><div class="ic">'+c.ic+'</div><div style="flex:1"><h3>'+c.t+'</h3><div class="mut" style="font-size:16px">'+c.d+'</div><span class="st">'+STT[c.s]+'</span>'+(c.x?' <span class="mut" style="font-size:14px">'+c.x+'</span>':'')+'<div class="mini"><i style="width:'+c.p+'%"></i></div></div></button>'}).join('')+'</div>';
+}};
+var CAP=[
+ {id:'c1',t:'Mengenali sosok inspiratif dalam biografi',d:'Kamu dapat membedakan teks biografi dari autobiografi dan cerita fiksi, serta mengenali tokoh yang diceritakan melalui pengertian, struktur, kaidah kebahasaan, dan ciri-cirinya.',to:['m1','m2','m3','m4']},
+ {id:'c2',t:'Menemukan butir-butir keteladanan',d:'Kamu dapat memilah fakta biasa dari sikap atau nilai yang patut dicontoh tokoh, misalnya keberanian, kegigihan, dan kepedulian.',to:['m5']},
+ {id:'c3',t:'Mengaitkan keteladanan dengan kehidupan diri',d:'Kamu dapat menerjemahkan nilai tokoh menjadi tindakan nyata dalam belajar dan bergaul sehari-hari.',to:['m5','l3']}];
+SL.tujuan={title:'Tujuan Pembelajaran',guide:'Ketuk setiap capaian untuk melihat rinciannya, lalu lihat peta alur di kanan.',html:function(){
+ S.seenT=true;
+ var sel=null;CAP.forEach(function(c){if(c.id===S.tSel)sel=c});
+ var flow=[['m1','1. Pengertian'],['m2','2. Struktur'],['m3','3. Kaidah Kebahasaan'],['m4','4. Ciri-ciri'],['m5','5. Keteladanan'],['l1','Latihan Soal'],['refleksi','Refleksi']];
+ return '<div class="two"><div><h2>Setelah belajar, kamu dapat:</h2>'+CAP.map(function(c,i){return '<button class="cap '+(S.tSel===c.id?'sel':'')+'" data-act="cap" data-id="'+c.id+'"><b>'+(i+1)+'.</b> '+c.t+'</button>'}).join('')+
+ '<div class="panel">'+(sel?'<h4>Rincian</h4><p>'+sel.d+'</p><div>Dipelajari di: '+sel.to.map(function(t){return '<button class="chip" data-act="go" data-to="'+t+'">'+(t.charAt(0)==='l'?'Latihan Soal '+t.charAt(1):subName(t))+'</button>'}).join(' ')+'</div>':'<p class="mut" style="margin:0">Ketuk salah satu capaian untuk melihat rinciannya dan submateri yang membantumu.</p>')+'</div></div>'+
+ '<div class="card tint"><h3>Peta alur eksplorasi</h3><p class="mut" style="font-size:15px">Ikuti urutan dari atas ke bawah. Ketuk langkah untuk langsung menuju ke sana.</p><div class="flow">'+flow.map(function(f,i){return (i?'<div class="arr">▼</div>':'')+'<button class="'+(isDone(f[0])&&f[0]!=='l1'?'done':'')+'" data-act="go" data-to="'+f[0]+'">'+(isDone(f[0])&&f[0]!=='l1'?'✓ ':'')+f[1]+'</button>'}).join('')+'</div></div></div>';
+}};
+
+SL.m1={title:'Materi 1 · Pengertian Teks Biografi',guide:'Buka keempat bagian, lalu jawab tiga pernyataan Benar/Salah.',html:function(){
+ return matBar('m1')+'<div class="two"><div><div class="card"><span class="tag">Konsep</span><p style="margin:0 0 8px"><b>Teks biografi</b> adalah teks yang menceritakan riwayat hidup seseorang, ditulis oleh orang lain, berdasarkan fakta yang dapat dipertanggungjawabkan.</p><div class="center">BIOGRAFI</div>'+explore('m1')+'</div></div>'+
+ '<div class="card"><span class="tag acc">Aktivitas · Benar atau Salah</span>'+tfBlock('m1',['Benar','Salah'])+'</div></div>';
+}};
+SL.m2={title:'Materi 2 · Struktur Teks Biografi',guide:'Buka tiga bagian struktur, lalu urutkan paragraf dengan tombol ▲ ▼ dan periksa.',html:function(){
+ var s=S.m2,fbk='';
+ if(s.checked)fbk=orderOk()?'<div class="fb ok"><b>Tepat!</b> Urutan benar: orientasi (identitas tokoh), peristiwa dan masalah (kronologis), lalu reorientasi (penilaian dan jasa).</div>':'<div class="fb no"><b>Belum tepat.</b> Petunjuk: mulailah dari identitas dan kelahiran tokoh, lanjutkan peristiwa menurut waktu, dan akhiri dengan penilaian atas jasa tokoh. Atur ulang dengan ▲ ▼ lalu periksa lagi.</div>';
+ return matBar('m2')+'<div class="two"><div class="card"><span class="tag">Konsep</span><p style="margin:0 0 6px">Teks biografi tersusun atas tiga bagian. Ketuk tiap bagian untuk melihat fungsinya.</p>'+explore('m2')+'</div>'+
+ '<div class="card"><span class="tag acc">Aktivitas · Susun urutan</span><p style="font-size:15px;margin:0 0 6px">Paragraf berikut tentang Ki Hajar Dewantara sedang acak. Urutkan agar menjadi biografi yang runtut.</p>'+
+ s.order.map(function(pi,pos){var p=PAR[pi],ok=s.checked&&pi===pos,bad=s.checked&&pi!==pos;
+  return '<div class="par '+(ok?'rok':'')+(bad?'rno':'')+'"><div class="num">'+(pos+1)+'</div><div class="ptxt">'+p.t+(s.checked?'<div class="why '+(ok?'ok':'no')+'"><b>'+p.role+'</b>: '+p.why+(ok?'':' Posisinya belum tepat.')+'</div>':'')+'</div><div class="mv"><button data-act="mv" data-i="'+pos+'" data-d="-1" aria-label="Naik">▲</button><button data-act="mv" data-i="'+pos+'" data-d="1" aria-label="Turun">▼</button></div></div>'}).join('')+
+ '<button class="btn" data-act="chk2">Periksa Urutan</button>'+fbk+'</div></div>';
+}};
+SL.m3={title:'Materi 3 · Kaidah Kebahasaan',guide:'Buka empat kaidah, lalu jodohkan setiap kalimat dengan kaidahnya.',html:function(){
+ var s=S.m3,fbk='';
+ if(s.checked)fbk=m3ok()?'<div class="fb ok"><b>Tepat!</b> Semua kalimat sudah dijodohkan dengan kaidah yang benar.</div>':'<div class="fb no"><b>Belum semua tepat.</b> Baca alasan pada baris yang merah, buka kembali kartu kaidah di kiri, lalu perbaiki pilihanmu.</div>';
+ var opts='<option value="">-- pilih kaidah --</option>'+Object.keys(KAI).map(function(k){return null}).join('');
+ return matBar('m3')+'<div class="two"><div class="card"><span class="tag">Konsep</span><p style="margin:0 0 6px">Biografi menceritakan peristiwa masa lalu seseorang, sehingga memiliki ciri bahasa tertentu.</p>'+explore('m3')+'</div>'+
+ '<div class="card"><span class="tag acc">Aktivitas · Menjodohkan</span><p style="font-size:15px;margin:0 0 6px">Pilih kaidah yang paling sesuai dengan bagian bergaris bawah.</p>'+
+ MATCH.map(function(m,i){var r=s.checked?(s.pick[i]===m.a):null;
+  return '<div class="mrow '+(r===true?'rok':(r===false?'rno':''))+'"><div>'+(i+1)+'. '+m.s+'</div><select data-i="'+i+'"><option value="">-- pilih kaidah --</option>'+Object.keys(KAI).map(function(k){return '<option value="'+k+'"'+(s.pick[i]===k?' selected':'')+'>'+KAI[k]+'</option>'}).join('')+'</select>'+
+  (s.checked?'<div class="why '+(r?'ok':'no')+'">'+(r?'✓ Tepat. ':(s.pick[i]?'✗ Belum tepat. ':'✗ Belum dipilih. '))+m.why+'</div>':'')+'</div>'}).join('')+
+ '<button class="btn" data-act="chk3">Periksa Jawaban</button>'+fbk+'</div></div>';
+}};
+SL.m4={title:'Materi 4 · Ciri-ciri Teks Biografi',guide:'Bandingkan tiga jenis teks, lalu klasifikasikan enam pernyataan.',html:function(){
+ var s=S.m4,sel=null;EX.m4.forEach(function(x){if(x.id===s.sel)sel=x});
+ return matBar('m4')+'<div class="two"><div class="card"><span class="tag">Konsep</span><p style="margin:0 0 6px">Ciri biografi paling mudah dikenali dengan membandingkannya dengan teks lain. Ketuk satu per satu.</p>'+explore('m4')+
+ '<table class="cmp"><tr><th>Ciri kunci biografi</th><td>Orang lain menulis · fakta · orang ketiga · kronologis · ada keteladanan</td></tr></table></div>'+
+ '<div class="card"><span class="tag acc">Aktivitas · Klasifikasi</span><p style="font-size:15px;margin:0 0 6px">Apakah pernyataan ini ciri biografi?</p>'+tfBlock('m4',['Ciri biografi','Bukan ciri biografi'])+'</div></div>';
+}};
+SL.m5={title:'Materi 5 · Menemukan dan Meneladani Keteladanan',guide:'Ketuk kalimat yang memuat keteladanan, periksa, lalu jawab studi kasus di kanan.',html:function(){
+ var s=S.m5,fbk='';
+ if(s.checked)fbk=m5ok()?'<div class="fb ok"><b>Tepat!</b> Kamu berhasil memilah fakta dari butir keteladanan.</div>':'<div class="fb no"><b>Belum tepat.</b> Ingat: fakta menjawab "kapan, di mana, siapa", sedangkan keteladanan menunjukkan sikap yang dapat ditiru. Perbaiki pilihanmu lalu periksa lagi.</div>';
+ return matBar('m5')+'<div class="two"><div class="card"><span class="tag acc">Aktivitas · Temukan keteladanan</span><p style="font-size:15px;margin:0 0 6px">Kutipan biografi Ki Hajar Dewantara. Ketuk kalimat yang memuat butir keteladanan (boleh lebih dari satu).</p>'+
+ SENT.map(function(x,i){var on=!!s.sel[i],c='';
+  if(s.checked){var good=on===x.k;c=good?'rok':'rno'}else if(on)c='sel';
+  var note='';if(s.checked){note='<div class="why '+((on===x.k)?'ok':'no')+'">'+((on===x.k)?'✓ Tepat. ':(on?'✗ Bukan keteladanan. ':'✗ Terlewat. '))+x.why+'</div>'}
+  return '<button class="sent '+c+'" data-act="sent" data-i="'+i+'">'+(on&&!s.checked?'☑ ':'')+(i+1)+'. '+x.t+note+'</button>'}).join('')+
+ '<button class="btn" data-act="chk5">Periksa Pilihan</button>'+fbk+'</div>'+
+ '<div><div class="card tint" style="margin-bottom:12px"><span class="tag">Konsep</span><p style="margin:0"><b>Keteladanan</b> adalah sikap atau nilai tokoh yang patut ditiru, seperti keberanian, kegigihan, kepedulian, dan kejujuran. Nilai itu bermakna bila kita terapkan dalam kehidupan sendiri.</p></div>'+
+ '<div class="card"><span class="tag acc">Aktivitas · Studi kasus</span><p style="font-size:16px;margin:0 0 8px">'+MC.m5q.q+'</p>'+mcBlock('m5q')+'</div></div></div>';
+}};
+function latSlide(k,n){return {title:'Latihan Soal '+n+' dari 4',guide:'Baca studi kasus, pilih jawaban, dan baca alasannya. Kamu boleh mencoba lagi.',html:function(){
+ return chipbar(LAT.map(function(id,i){return {id:id,n:'Soal '+(i+1)}}),k)+'<div class="two"><div><span class="tag acc">Studi kasus '+n+'</span><div class="scn">'+MC[k].q+'</div></div><div class="card"><span class="tag">Pilih jawaban yang paling tepat</span>'+mcBlock(k)+'</div></div>';
+}}}
+SL.l1=latSlide('l1',1);SL.l2=latSlide('l2',2);SL.l3=latSlide('l3',3);SL.l4=latSlide('l4',4);
+
+function recs(){
+ var r=[];
+ MAT.forEach(function(m){
+  var why=[];
+  if(S.ref[m.id]==='ulang')why.push('kamu menandainya "Perlu Diulang"');
+  var w=0;LAT.forEach(function(l){if(MC[l].reco===m.id&&S.mc[l]&&S.mc[l].tried&&S.mc[l].tried.length)w++});
+  if(w)why.push('ada '+w+' soal latihan terkait yang sempat belum tepat');
+  if(!isDone(m.id))why.push('aktivitas submateri ini belum selesai');
+  if(why.length)r.push({id:m.id,why:why});
+ });
+ return r;
+}
+SL.refleksi={title:'Refleksi Pembelajaran',guide:'Nilai pemahamanmu, tulis catatan singkat, lalu simpan refleksi.',html:function(){
+ var rc=recs();
+ return '<div class="two"><div class="card"><span class="tag acc">Penilaian diri per submateri</span>'+MAT.map(function(m,i){
+  var v=S.ref[m.id];
+  return '<div class="row" style="display:flex;align-items:center;gap:10px;padding:6px 10px"><div style="flex:1;font-size:16px"><b>'+(i+1)+'. '+m.n+'</b></div>'+
+  '<button class="opt2 '+(v==='paham'?'ok':'')+'" style="flex:none;width:140px" data-act="rf" data-id="'+m.id+'" data-v="paham">Sudah Paham</button>'+
+  '<button class="opt2 '+(v==='ulang'?'no':'')+'" style="flex:none;width:140px" data-act="rf" data-id="'+m.id+'" data-v="ulang">Perlu Diulang</button></div>'}).join('')+
+ '<h4 style="margin-top:10px">Catatan singkat</h4><textarea id="note" placeholder="Contoh: Keteladanan apa yang akan kamu terapkan minggu ini?">'+S.note.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</textarea></div>'+
+ '<div><div class="card tint"><span class="tag">Rekomendasi untukmu</span>'+
+ (cnt(S.ref)<5?'<p class="mut" style="margin:0 0 6px;font-size:15px">Isi penilaian di kiri agar rekomendasi lebih akurat.</p>':'')+
+ (rc.length?rc.map(function(x){return '<div class="row" style="display:flex;gap:10px;align-items:center;padding:6px 10px"><div style="flex:1;font-size:15px"><b>'+subName(x.id)+'</b><br>'+x.why.join('; ')+'.</div><button class="btn" style="padding:6px 14px;font-size:15px;min-height:40px" data-act="go" data-to="'+x.id+'">Ulangi</button></div>'}).join(''):'<div class="fb ok" style="margin:0">Hebat! Semua submateri sudah kamu kuasai. Kamu boleh mengulang kapan saja.</div>')+'</div>'+
+ '<div style="margin-top:12px"><button class="btn" data-act="save">Simpan Refleksi</button></div>'+
+ (S.saved?'<div class="fb ok"><b>Refleksi tersimpan.</b> Terus terapkan keteladanan tokoh dalam kehidupan sehari-hari. Kamu bisa kembali ke submateri mana pun melalui rekomendasi di atas.</div>':'')+'</div></div>';
+}};
+
+/* ============ RENDER & NAV ============ */
+var main=$('#main'),stage=$('#stage');
+function render(){
+ var id=S.cur,sl=SL[id];
+ stage.className=id==='cover'?'cover':'';
+ $('#hTitle').textContent=sl.title;
+ $('#guide').textContent=sl.guide;
+ var p=pct();$('#pct').textContent=p+'%';$('#fill').style.width=p+'%';
+ main.innerHTML=sl.html();
+ var i=ORDER.indexOf(id);
+ $('#bPrev').disabled=i<=0;
+ $('#bNext').disabled=i>=ORDER.length-1;
+ if(i>=ORDER.length-1)$('#bNext').textContent='Selesai';else $('#bNext').textContent='Lanjut »';
+}
+function rr(){var t=main.scrollTop;render();main.scrollTop=t}
+function go(id){S.cur=id;S.warned=false;render();main.scrollTop=0}
+function toast(msg){var t=$('#toast');t.textContent=msg;t.className='on';clearTimeout(toast.h);toast.h=setTimeout(function(){t.className=''},3200)}
+$('#bPrev').addEventListener('click',function(){var i=ORDER.indexOf(S.cur);if(i>0)go(ORDER[i-1])});
+$('#bNext').addEventListener('click',function(){
+ var i=ORDER.indexOf(S.cur);
+ if(i>=ORDER.length-1)return;
+ var c=S.cur;
+ if((c.charAt(0)==='m'||c.charAt(0)==='l')&&c!=='menu'&&!isDone(c)&&!S.warned){S.warned=true;toast('Aktivitas di halaman ini belum selesai. Selesaikan dulu agar pemahamanmu kuat, atau ketuk Lanjut sekali lagi untuk melewatinya.');return}
+ go(ORDER[i+1]);
+});
+
+/* ============ ACTIONS ============ */
+var ACT={
+ go:function(d){go(d.to)},
+ cap:function(d){S.tSel=d.id;rr()},
+ ex:function(d){var s=S[d.m];s.ex[d.id]=1;s.sel=d.id;rr()},
+ tf:function(d){var s=S[d.m],i=+d.i,v=d.v==='1';if(s.tf[i]&&s.tf[i].ok)return;s.tf[i]={pick:v,ok:v===TF[d.m][i].a};rr()},
+ mv:function(d){var o=S.m2.order,i=+d.i,j=i+(+d.d);if(j<0||j>=o.length)return;var t=o[i];o[i]=o[j];o[j]=t;S.m2.checked=false;rr()},
+ chk2:function(){S.m2.checked=true;rr()},
+ chk3:function(){S.m3.checked=true;rr()},
+ sent:function(d){if(S.m5.checked&&m5ok())return;var i=+d.i;if(S.m5.sel[i])delete S.m5.sel[i];else S.m5.sel[i]=1;S.m5.checked=false;rr()},
+ chk5:function(){if(!cnt(S.m5.sel)){toast('Pilih dulu minimal satu kalimat yang menurutmu memuat keteladanan.');return}S.m5.checked=true;rr()},
+ pick:function(d){
+  var k=d.k,i=+d.i,q=MC[k],st=S.mc[k]||(S.mc[k]={tried:[],ok:false});
+  if(st.ok)return;
+  if(q.o[i].ok){st.ok=true;st.pick=i}else if(st.tried.indexOf(i)<0)st.tried.push(i);
+  rr();
+ },
+ rf:function(d){S.ref[d.id]=d.v;S.saved=false;rr()},
+ save:function(){S.saved=true;rr();main.scrollTop=main.scrollHeight}
+};
+main.addEventListener('click',function(e){var el=e.target.closest('[data-act]');if(!el||el.disabled)return;var f=ACT[el.getAttribute('data-act')];if(f)f(el.dataset)});
+$('#hdr').addEventListener('click',function(e){var el=e.target.closest('[data-act]');if(el)go(el.dataset.to)});
+main.addEventListener('change',function(e){var el=e.target;if(el.tagName==='SELECT'&&el.dataset.i!==undefined){S.m3.pick[+el.dataset.i]=el.value;S.m3.checked=false;rr()}});
+main.addEventListener('input',function(e){if(e.target.id==='note'){S.note=e.target.value;S.saved=false}});
+
+/* ============ SCALING 16:9 ============ */
+function fit(){
+ var w=window.innerWidth||document.documentElement.clientWidth,h=window.innerHeight||document.documentElement.clientHeight;
+ var sc=Math.min(w/1280,h/720);
+ stage.style.transform='scale('+sc+')';
+ stage.style.left=Math.max(0,(w-1280*sc)/2)+'px';
+ stage.style.top=Math.max(0,(h-720*sc)/2)+'px';
+}
+window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);
+fit();render();
+})();
+</script>
+</body>
+</html>
